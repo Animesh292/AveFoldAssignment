@@ -1,0 +1,477 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal Profile</title>
+    <style>
+    :root {
+      color-scheme: light;
+      --type-body: clamp(1rem, calc(.95rem + .2vw), 1.125rem);
+      --type-title: clamp(1.65rem, calc(1.2rem + 1.4vw), 3rem);
+      --type-role: clamp(1rem, calc(.9rem + .35vw), 1.3rem);
+      --type-heading: clamp(1.05rem, calc(.95rem + .25vw), 1.3rem);
+      --type-small: clamp(.875rem, calc(.85rem + .1vw), 1rem);
+      --type-label: clamp(.8rem, calc(.75rem + .15vw), .95rem);
+      --background: #eef2ff;
+      --surface: #fff;
+      --text: #17213b;
+      --muted: #526078;
+      --accent: #5145cd;
+      --chip: #eeecff;
+      --border: #dce1ef;
+      --banner-start: #5145cd;
+      --banner-end: #42b4ae;
+    }
+    :root[data-color="ocean"] {
+      --accent: #17649a;
+      --chip: #e1f2ff;
+      --banner-start: #17649a;
+      --banner-end: #32b6b0;
+    }
+    :root[data-color="forest"] {
+      --accent: #246b45;
+      --chip: #dff4e5;
+      --banner-start: #246b45;
+      --banner-end: #91b85c;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #111525;
+      --surface: #20263a;
+      --text: #f1f3ff;
+      --muted: #bbc4dc;
+      --accent: #b7adff;
+      --chip: #343050;
+      --border: #38415b;
+    }
+    :root[data-theme="dark"][data-color="ocean"] { --accent: #8bd1ff; --chip: #223d53; }
+    :root[data-theme="dark"][data-color="forest"] { --accent: #91dcb0; --chip: #254638; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: clamp(16px, 4vw, 72px);
+      background: radial-gradient(ellipse at 15% 10%, var(--chip), transparent 55%), var(--background);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: var(--type-body);
+      line-height: 1.5;
+    }
+    .profile {
+      width: min(100%, 1040px);
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: clamp(18px, 2vw, 30px);
+      overflow: hidden;
+      box-shadow: 0 20px 60px #10184220;
+    }
+    .banner {
+      min-height: 90px;
+      background: linear-gradient(120deg, var(--banner-start), var(--banner-end));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px clamp(18px, 4vw, 44px);
+    }
+    .banner-title {
+      color: #fff;
+      font-size: var(--type-label);
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 3px #17213b80;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, input, select, textarea { font: inherit; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: clamp(9px, .7vw, 13px) clamp(14px, 1.1vw, 22px);
+      min-height: clamp(44px, 3vw, 52px);
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background-color 160ms ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      button:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px #10184226;
+      }
+    }
+    button:active {
+      transform: scale(.97);
+      box-shadow: 0 1px 3px #10184220;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+      button:hover, button:active { transform: none; }
+    }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: clamp(24px, 4vw, 56px);
+      padding: clamp(26px, 4vw, 56px);
+    }
+    .identity, .details { min-width: 0; }
+    .avatar {
+      width: clamp(72px, 8vw, 100px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--chip);
+      color: var(--accent);
+      font-size: clamp(1.4rem, calc(1.1rem + .7vw), 2.125rem);
+      font-weight: 700;
+    }
+    h1 { margin: 18px 0 6px; font-size: var(--type-title); line-height: 1.12; }
+    h1, .role, li { overflow-wrap: anywhere; }
+    .role { margin: 0; color: var(--muted); font-size: var(--type-role); }
+    .details {
+      border-left: 1px solid var(--border);
+      padding-left: clamp(24px, 4vw, 48px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    h2 { margin: 0 0 14px; font-size: var(--type-heading); }
+    ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+    li {
+      max-width: 100%;
+      background: var(--chip);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: var(--type-small);
+      font-weight: 600;
+    }
+    .profile-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      margin-top: 24px;
+    }
+    .copy-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: var(--chip);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 650;
+    }
+    .copy-button svg { width: 18px; height: 18px; flex: none; }
+    .copy-feedback, .status { color: var(--muted); font-size: var(--type-small); }
+    .status { margin: 12px 0 0; }
+    .copy-feedback:empty, .status:empty { display: none; }
+    dialog {
+      width: min(440px, calc(100% - 24px));
+      max-height: calc(100% - 24px);
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--text);
+      padding: clamp(18px, 5vw, 28px);
+    }
+    dialog::backdrop { background: #11152599; }
+    form, .dialog-content { display: grid; gap: 14px; }
+    form h2, .dialog-content h2 { font-size: var(--type-heading); margin: 0; }
+    .dialog-content p { margin: 0; color: var(--muted); }
+    label { display: grid; gap: 5px; font-weight: 600; }
+    input, select, .copy-preview {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px;
+    }
+    .copy-preview { min-height: 140px; resize: vertical; }
+    .field-error { color: #b42318; font-size: var(--type-small); }
+    :root[data-theme="dark"] .field-error { color: #ffb4ab; }
+    .field-error:empty { display: none; }
+    .actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+    .primary { background: var(--chip); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+    @media (min-width: 1600px) {
+      .profile { width: min(100%, 1120px); }
+    }
+    @media (max-width: 700px) {
+      .banner { min-height: 76px; }
+      .content { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+      .details { border-left: 0; border-top: 1px solid var(--border); padding: 20px 0 0; }
+      h1 { margin-top: 14px; }
+    }
+    @media (max-width: 380px) {
+      .banner { padding: 12px; gap: 8px; }
+      .toolbar button { padding: 8px 10px; font-size: 1rem; }
+      .content { padding: 20px 16px; }
+    }
+    @media (max-height: 480px) { body { align-items: start; } }
+  </style>
+</head>
+<body>
+    <main class="profile">
+    <header class="banner">
+      <span class="banner-title">Personal profile</span>
+      <div class="toolbar">
+        <button id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+        <button id="edit-profile" type="button" aria-haspopup="dialog">Edit profile</button>
+      </div>
+    </header>
+    <div class="content">
+      <section class="identity" aria-labelledby="profile-name">
+        <div class="avatar" id="avatar" aria-hidden="true">AT</div>
+        <h1 id="profile-name">Animesh Tyagi</h1>
+        <p class="role" id="profile-role">Junior Software Developer</p>
+      </section>
+      <div class="details">
+        <section class="skills" aria-labelledby="skills-heading">
+          <h2 id="skills-heading">Technical skills</h2>
+          <ul id="skill-list">
+            <li>React.js</li><li>Node.js</li><li>MySQL</li>
+          </ul>
+        </section>
+        <div class="profile-actions">
+          <button class="copy-button" id="copy-profile" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="8" y="8" width="12" height="13" rx="2"></rect>
+              <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"></path>
+            </svg>
+            <span id="copy-label">Copy profile</span>
+          </button>
+          <span class="copy-feedback" id="copy-feedback" role="status"></span>
+        </div>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </div>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="profile-form">
+      <h2 id="editor-title">Edit your profile</h2>
+      <label>Name <input id="edit-name" required maxlength="60" autocomplete="name"></label>
+      <label>Professional role <input id="edit-role" required maxlength="80"></label>
+      <label>Skill 1 <input id="skill-1" required maxlength="40" aria-describedby="skill-error-1"></label><span class="field-error" id="skill-error-1" aria-live="polite"></span>
+      <label>Skill 2 <input id="skill-2" required maxlength="40" aria-describedby="skill-error-2"></label><span class="field-error" id="skill-error-2" aria-live="polite"></span>
+      <label>Skill 3 <input id="skill-3" required maxlength="40" aria-describedby="skill-error-3"></label><span class="field-error" id="skill-error-3" aria-live="polite"></span>
+      <label>Card color
+        <select id="edit-color">
+          <option value="violet">Violet</option>
+          <option value="ocean">Ocean blue</option>
+          <option value="forest">Forest green</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button id="cancel-edit" type="button">Cancel</button>
+        <button class="primary" type="submit">Save profile</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="copy-dialog" aria-labelledby="copy-dialog-title">
+    <div class="dialog-content">
+      <h2 id="copy-dialog-title">Copy your profile</h2>
+      <p>Automatic copying is unavailable in this browser. Select and copy the text below.</p>
+      <textarea class="copy-preview" id="copy-preview" readonly aria-label="Profile summary"></textarea>
+      <div class="actions">
+        <button id="close-copy" type="button">Done</button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+    const root = document.documentElement;
+    const byId = id => document.getElementById(id);
+    const toggle = byId('theme-toggle');
+    const editor = byId('editor');
+    const form = byId('profile-form');
+    const colors = ['violet', 'ocean', 'forest'];
+    const initialProfile = {
+      name: 'Animesh Tyagi',
+      role: 'Junior Software Developer',
+      skills: ['React.js', 'Node.js', 'MySQL'],
+      color: 'violet'
+    };
+    function readStorage(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+    function writeStorage(key, value) {
+      try { localStorage.setItem(key, value); return true; } catch { return false; }
+    }
+    function validProfile(value) {
+      const validText = (text, limit) => typeof text === 'string' && text.trim().length > 0 && text.length <= limit;
+      return value && validText(value.name, 60) && validText(value.role, 80)
+        && Array.isArray(value.skills) && value.skills.length === 3
+        && value.skills.every(skill => validText(skill, 40)) && colors.includes(value.color);
+    }
+    let profile = initialProfile;
+    try {
+      const saved = JSON.parse(readStorage('personal-profile'));
+      if (validProfile(saved)) profile = saved;
+    } catch {}
+    function renderProfile() {
+      byId('profile-name').textContent = profile.name;
+      byId('profile-role').textContent = profile.role;
+      document.title = profile.name + ' | Personal Profile';
+      const parts = profile.name.trim().split(/\s+/);
+      byId('avatar').textContent = (parts.length > 1
+        ? Array.from(parts[0])[0] + Array.from(parts[parts.length - 1])[0]
+        : Array.from(parts[0]).slice(0, 2).join('')).toUpperCase();
+      byId('skill-list').replaceChildren(...profile.skills.map(skill => {
+        const item = document.createElement('li');
+        item.textContent = skill;
+        return item;
+      }));
+      root.dataset.color = profile.color;
+    }
+    function applyTheme(theme) {
+      root.dataset.theme = theme;
+      const dark = theme === 'dark';
+      toggle.textContent = dark ? 'Light mode' : 'Dark mode';
+      toggle.setAttribute('aria-pressed', String(dark));
+    }
+    const savedTheme = readStorage('profile-theme');
+    const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    applyTheme(savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : preferredTheme);
+    toggle.addEventListener('click', () => {
+      const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(theme);
+      writeStorage('profile-theme', theme);
+    });
+    function formatProfileSummary(current) {
+      return [
+        current.name,
+        current.role,
+        'Technical Skills: ' + current.skills.join(', ')
+      ].join('\n');
+    }
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {}
+      }
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      const previousFocus = document.activeElement;
+      field.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch {}
+      field.remove();
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+      return copied;
+    }
+    function initializeCopyProfile() {
+      const button = byId('copy-profile');
+      const label = byId('copy-label');
+      const feedback = byId('copy-feedback');
+      const dialog = byId('copy-dialog');
+      let resetTimer;
+      button.addEventListener('click', async () => {
+        const summary = formatProfileSummary(profile);
+        const copied = await copyText(summary);
+        clearTimeout(resetTimer);
+        if (copied) {
+          label.textContent = 'Copied!';
+          feedback.textContent = 'Profile copied to clipboard.';
+          resetTimer = setTimeout(() => {
+            label.textContent = 'Copy profile';
+            feedback.textContent = '';
+          }, 2500);
+        } else {
+          label.textContent = 'Copy profile';
+          feedback.textContent = '';
+          byId('copy-preview').value = summary;
+          dialog.showModal();
+          byId('copy-preview').focus();
+          byId('copy-preview').select();
+        }
+      });
+      byId('close-copy').addEventListener('click', () => dialog.close());
+    }
+    initializeCopyProfile();
+    renderProfile();
+    function validateSkillField(index) {
+      const input = byId('skill-' + index);
+      const error = byId('skill-error-' + index);
+      const value = input.value.trim();
+      const multipleSkills = /[,;|]|\s+(?:and|&|\/|\+)\s+/i.test(value);
+      const message = multipleSkills ? 'Enter one skill per field. Use the other fields for additional skills.'
+        : value.length === 0 ? 'Enter a skill.' : '';
+      input.setCustomValidity(message);
+      input.setAttribute('aria-invalid', String(Boolean(message)));
+      error.textContent = message;
+      return !message;
+    }
+    function initializeSkillValidation() {
+      [1, 2, 3].forEach(index => {
+        byId('skill-' + index).addEventListener('input', () => validateSkillField(index));
+      });
+    }
+    initializeSkillValidation();
+    byId('edit-profile').addEventListener('click', () => {
+      byId('edit-name').value = profile.name;
+      byId('edit-role').value = profile.role;
+      profile.skills.forEach((skill, index) => {
+        const input = byId('skill-' + (index + 1));
+        input.value = skill;
+        input.setCustomValidity('');
+        input.removeAttribute('aria-invalid');
+        byId('skill-error-' + (index + 1)).textContent = '';
+      });
+      byId('edit-color').value = profile.color;
+      editor.showModal();
+    });
+    byId('cancel-edit').addEventListener('click', () => editor.close());
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const validSkills = [1, 2, 3].map(validateSkillField).every(Boolean);
+      if (!validSkills) {
+        form.reportValidity();
+        return;
+      }
+      const updated = {
+        name: byId('edit-name').value.trim(),
+        role: byId('edit-role').value.trim(),
+        skills: [1, 2, 3].map(index => byId('skill-' + index).value.trim()),
+        color: byId('edit-color').value
+      };
+      if (!validProfile(updated)) {
+        byId('status').textContent = 'Please enter a name, role, and all three skills.';
+        editor.close();
+        return;
+      }
+      profile = updated;
+      renderProfile();
+      const saved = writeStorage('personal-profile', JSON.stringify(profile));
+      byId('status').textContent = saved ? 'Profile saved in this browser.' : 'Profile updated for this visit. Browser storage is unavailable.';
+      editor.close();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
